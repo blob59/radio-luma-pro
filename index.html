@@ -577,6 +577,7 @@
  <button class="chip active" onclick="setFilter('all', this)">Tutte</button>
  <button class="chip" onclick="setFilter('fav', this)">❤️ Preferite</button>
  <button class="theme-btn" onclick="toggleTheme()">☀️ Tema</button>
+ <a class="quick-link" href="https://radioluma.radio12345.com/" target="_blank" rel="noopener noreferrer">🔴 Ascolta Radio Luma</a>
  <a class="quick-link" href="#tv">📺 Radio Luma TV</a>
  </nav>
 
@@ -611,13 +612,13 @@
  </section>
 
  <h2 class="section-title">Scelte rapide</h2>
- <p class="section-note">“Diretta immediata” parte nel player. “Catalogo Italia.FM” porta al riquadro completo.</p>
+ <p class="section-note">“Radio Luma” apre il player ufficiale. “Diretta immediata” parte nel player. “Catalogo Italia.FM” porta al riquadro completo.</p>
 
  <section class="grid" id="stations">
- <article class="station" data-name="Radio Luma" data-kind="live" data-url="https://uk17freenew.listen2myradio.com/live.mp3?typeportmount=s1_31197_stream_64732792">
+ <article class="station" data-name="Radio Luma" data-kind="external" data-url="https://radioluma.radio12345.com/">
  <button class="fav" onclick="toggleFav(event, 'Radio Luma')">♥</button>
  <div class="station-logo"><img src="https://16666c99.radio-luma-pro.pages.dev/logo-radio-luma.png" alt="Radio Luma"></div>
- <div><h3>Radio Luma</h3><p>La tua radio</p></div>
+ <div><h3>Radio Luma</h3><p>🔴 Apri la diretta ufficiale</p></div>
  </article>
 
  <article class="station" data-name="Virgin Radio" data-kind="live" data-url="http://icecast.unitedradio.it/Virgin.mp3">
@@ -767,6 +768,10 @@
     function playStation(card) {
       const kind = card.dataset.kind;
       const name = card.dataset.name;
+      if (kind === "external") {
+        window.open(card.dataset.url, "_blank", "noopener,noreferrer");
+        return;
+      }
       if (kind === "catalog") {
         nowTitle.textContent = name;
         nowSub.textContent = "Questa radio si apre dal catalogo Italia.FM qui sotto.";
