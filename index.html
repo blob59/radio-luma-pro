@@ -577,7 +577,8 @@
  <button class="chip active" onclick="setFilter('all', this)">Tutte</button>
  <button class="chip" onclick="setFilter('fav', this)">❤️ Preferite</button>
  <button class="theme-btn" onclick="toggleTheme()">☀️ Tema</button>
- <a class="quick-link" href="https://radioluma.radio12345.com/" target="_blank" rel="noopener noreferrer">🔴 Ascolta Radio Luma</a>\n <a class="quick-link" href="#tv">📺 Radio Luma TV</a>
+ <a class="quick-link" href="https://radioluma.radio12345.com/" target="_blank" rel="noopener noreferrer">🔴 Ascolta Radio Luma</a>
+ <a class="quick-link" href="#tv">📺 Radio Luma TV</a>
  </nav>
 
  <main>
@@ -767,7 +768,11 @@
     function playStation(card) {
       const kind = card.dataset.kind;
       const name = card.dataset.name;
-      if (kind === "external") {\n        window.open(card.dataset.url, "_blank", "noopener,noreferrer");\n        return;\n      }\n      if (kind === "catalog") {
+      if (kind === "external") {
+        window.open(card.dataset.url, "_blank", "noopener,noreferrer");
+        return;
+      }
+      if (kind === "catalog") {
         nowTitle.textContent = name;
         nowSub.textContent = "Questa radio si apre dal catalogo Italia.FM qui sotto.";
         document.getElementById("italiafm").scrollIntoView({behavior: "smooth"});
