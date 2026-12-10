@@ -26,10 +26,10 @@ jobs:
           set -uo pipefail
           check() {
             local site=0 guest=0
-            curl -fsSL --max-time 15 'https://radio.francoficara.com/anteprima-radio-luma.html?v=11' -o /tmp/luma.html &&
+            curl -fsSL --max-time 15 'https://radio.francoficara.com/anteprima-radio-luma.html?v=12' -o /tmp/luma.html &&
               grep -qi 'Radio Luma' /tmp/luma.html &&
               grep -qi 'Radio Paradise' /tmp/luma.html && site=1
-            if timeout 35 ffmpeg -nostdin -hide_banner -loglevel info -rw_timeout 12000000 -i 'https://stream.radioparadise.com/rock-192' -t 10 -vn -af volumedetect -f null - >/tmp/luma-audio.log 2>&1; then
+            if timeout 35 ffmpeg -nostdin -hide_banner -loglevel info -rw_timeout 12000000 -i 'https://stream.radioparadise.com/mp3-192' -t 10 -vn -af volumedetect -f null - >/tmp/luma-audio.log 2>&1; then
               if python3 -c 'import re,sys; s=open("/tmp/luma-audio.log").read(); m=re.search(r"max_volume: (-?[0-9.]+) dB",s); sys.exit(0 if m and float(m.group(1)) > -55 else 1)'; then
                 guest=1
               fi
