@@ -1,0 +1,58 @@
+name: Radio Luma - controllo servizio
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radio-luma-monitor
+  cancel-in-progress: false
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Controlla il sito e il flusso di riserva
+        shell: bash
+        run: |
+          set -uo pipefail
+          check() {
+            local site=0 guest=0
+            curl -fsSL --max-time 15 'https://radio.francoficara.com/anteprima-radio-luma.html?v=11' -o /tmp/luma.html &&
+              grep -qi 'Radio Luma' /tmp/luma.html &&
+              grep -qi 'Radio Paradise' /tmp/luma.html && site=1
+            if timeout 35 ffmpeg -nostdin -hide_banner -loglevel info -rw_timeout 12000000 -i 'https://stream.radioparadise.com/rock-192' -t 10 -vn -af volumedetect -f null - >/tmp/luma-audio.log 2>&1; then
+              if python3 -c 'import re,sys; s=open("/tmp/luma-audio.log").read(); m=re.search(r"max_volume: (-?[0-9.]+) dB",s); sys.exit(0 if m and float(m.group(1)) > -55 else 1)'; then
+                guest=1
+              fi
+            fi
+            echo "Sito: $site; audio di riserva decodificato e non interamente silenzioso: $guest"
+            if [ "$site" -eq 1 ] && [ "$guest" -eq 1 ]; then return 0; fi
+            return 1
+          }
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg || exit 1
+          fi
+          if ! check; then
+            echo "Primo controllo fallito: riprovo."
+            sleep 15
+            if ! check; then
+              echo "::error::Radio Luma: sito o audio di riserva non disponibile dopo due tentativi. Controllare servizio e lettore."
+              exit 1
+            fi
+          fi
+          echo "Controllo sito e sorgente di riserva riuscito."
+      - name: Stato informativo della diretta (offline normale a fine programma)
+        if: always()
+        shell: bash
+        run: |
+          if curl -fsS --max-time 12 'https://sapircast.caster.fm:19718/admin/publicstats.json' -o /tmp/luma-live.json; then
+            python3 -c 'import json; d=json.load(open("/tmp/luma-live.json")); s=next((x for x in d if isinstance(x,dict) and ("source" in x or "server_id" in x)),{}) if isinstance(d,list) else d.get("icestats",{}); print("Diretta presente" if "/NC9nk" in (s.get("source") or {}) else "Server raggiungibile, diretta non rilevata")' || true
+          else
+            echo "Caster.fm non raggiungibile: normale se non trasmettiamo; non e un guasto se il flusso di riserva funziona."
+          fi
