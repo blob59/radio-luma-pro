@@ -571,6 +571,10 @@
       iframe { height: 520px; }
     }
  </style>
+<style id="luma-festive-style">
+.luma-holiday{position:relative;overflow:hidden;margin:0 0 20px;padding:clamp(24px,5vw,52px);border:1px solid #b99a59;border-radius:24px;background:radial-gradient(ellipse at 85% 10%,#705329 0,transparent 48%),linear-gradient(120deg,#102d30,#111827 65%);color:#fff;box-shadow:0 18px 60px #0004}
+.luma-holiday h2{font-family:Georgia,serif;font-size:clamp(2rem,5vw,3.8rem);margin:12px 0;color:#ffe1a0;letter-spacing:-.04em}.luma-holiday p{max-width:650px;line-height:1.65;margin:0 0 18px}.luma-holiday .buttons{position:relative;z-index:2}.luma-holiday .btn.secondary{color:#fff}.luma-stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}.luma-stars span{position:absolute;top:-20px;color:#fff8;animation:luma-fall linear infinite}@keyframes luma-fall{to{transform:translateY(420px) rotate(180deg)}}.luma-tools{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}.luma-tools input{flex:1;min-width:180px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:16px;padding:14px;font:inherit}.luma-tools input::placeholder{color:var(--muted)}.luma-eq{display:inline-flex;gap:3px;align-items:center;height:24px;margin-right:8px;vertical-align:middle}.luma-eq i{width:4px;height:18px;background:var(--gold);border-radius:4px;transform:scaleY(.25)}.luma-playing .luma-eq i{animation:luma-beat .7s ease-in-out infinite alternate}.luma-eq i:nth-child(2n){animation-delay:-.4s}.luma-eq i:nth-child(3n){animation-delay:-.2s}@keyframes luma-beat{to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.luma-stars span,.luma-eq i{animation:none!important}}.luma-search-hidden{display:none!important}
+</style>
 </head>
 
 <body>
@@ -591,6 +595,7 @@
  </nav>
 
  <main>
+<section class="luma-holiday" id="lumaHoliday" aria-label="Auguri di Natale"><div class="luma-stars" aria-hidden="true"></div><div style="position:relative"><span style="color:#ffe1a0;letter-spacing:.18em;font-size:.8rem;font-weight:bold">RADIO LUMA PRO · NATALE 2026</span><h2>Buone feste, amici nostri!</h2><p>Da Franco e Luma, un augurio a tutti gli ascoltatori: un Natale sereno e un nuovo anno di pace. La musica ci unisce.</p><div class="buttons"><a class="btn" href="./anteprima-radio-luma.html?v=12">▶ Ascolta Radio Luma</a><button type="button" class="btn secondary" id="lumaShare">Condividi la radio</button><button type="button" class="btn secondary" id="lumaSnow" aria-pressed="true">❄ Neve: attiva</button></div></div></section>
 
  <section class="brancaleone-hero">
  <div class="brancaleone-copy">
@@ -623,7 +628,8 @@
  <h2 class="section-title">Scelte rapide</h2>
  <p class="section-note">“Radio Luma” apre il player ufficiale. “Diretta immediata” parte nel player. “Catalogo Italia.FM” porta al riquadro completo.</p>
 
- <section class="grid" id="stations">
+ <div class="luma-tools"><input id="lumaSearch" type="search" aria-label="Cerca una radio" placeholder="Cerca una radio…"></div>
+<section class="grid" id="stations">
  <article class="station" data-name="Radio Luma" data-kind="external" data-url="https://radioluma.radio12345.com/">
  <button class="fav" onclick="toggleFav(event, 'Radio Luma')">♥</button>
  <div class="station-logo"><img src="https://16666c99.radio-luma-pro.pages.dev/logo-radio-luma.png" alt="Radio Luma"></div>
@@ -959,5 +965,8 @@
     loadTheme();
     refreshFavorites();
  </script>
+<script id="luma-festive-script">
+(function(){const holiday=document.getElementById('lumaHoliday'),stars=holiday.querySelector('.luma-stars'),snow=document.getElementById('lumaSnow');const d=new Date();if(!(d.getMonth()===11||d.getMonth()===0&&d.getDate()<=6))holiday.hidden=true;for(let i=0;i<24;i++){const f=document.createElement('span');f.textContent='❄';f.style.cssText='left:'+(i*37%100)+'%;font-size:'+(9+i%12)+'px;animation-duration:'+(7+i%8)+'s;animation-delay:-'+(i%11)+'s';stars.appendChild(f)}snow.addEventListener('click',()=>{stars.hidden=!stars.hidden;snow.setAttribute('aria-pressed',String(!stars.hidden));snow.textContent=stars.hidden?'❄ Neve: disattiva':'❄ Neve: attiva'});document.getElementById('lumaShare').addEventListener('click',()=>{const url='https://radio.francoficara.com/';if(navigator.share){navigator.share({title:'Radio Luma Pro',text:'Ascolta Radio Luma Pro!',url}).catch(()=>{})}else{window.open('https://wa.me/?text='+encodeURIComponent('Ascolta Radio Luma Pro! '+url),'_blank','noopener,noreferrer')}});const search=document.getElementById('lumaSearch');search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('it');document.querySelectorAll('.station').forEach(c=>c.classList.toggle('luma-search-hidden',!c.dataset.name.toLocaleLowerCase('it').includes(q)))});const a=document.getElementById('audioPlayer'),bar=document.getElementById('radioPlayerBar'),eq=document.createElement('span');eq.className='luma-eq';eq.setAttribute('aria-hidden','true');eq.innerHTML='<i></i><i></i><i></i><i></i><i></i>';document.getElementById('nowTitle').before(eq);a.addEventListener('playing',()=>bar.classList.add('luma-playing'));['pause','ended','waiting','error','emptied'].forEach(e=>a.addEventListener(e,()=>bar.classList.remove('luma-playing')));})();
+</script>
 </body>
 </html>
